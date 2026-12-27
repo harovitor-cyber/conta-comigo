@@ -1,0 +1,115 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function hasLegacyAccess(userId) {
+      let access = get(/databases/$(database)/documents/legacyAccess/$(userId));
+      return access != null && access.data.enabled == true;
+    }
+
+    function ownsAccount(userId) {
+      return isOwner(userId)
+        && (request.auth.token.email_verified == true || hasLegacyAccess(userId));
+    }
+
+    match /legacyAccess/{userId} {
+      allow get: if isOwner(userId);
+    }
+
+    function validTransaction() {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'amountCents', 'category', 'date', 'note', 'type', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'amountCents', 'category', 'date', 'note', 'type', 'createdAt', 'hasReceipt'
+        ])
+        && (!('hasReceipt' in data) || data.hasReceipt == true)
+        && data.amountCents is int
+        && data.amountCents > 0
+        && data.amountCents <= 1000000000
+        && data.category is string
+        && data.category.size() <= 40
+        && data.date is string
+        && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.note is string
+        && data.note.size() <= 100
+        && data.type in ['expense', 'income']
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId}/investments/{investmentId} {
+      allow read, delete: if ownsAccount(userId);
+      allow create: if ownsAccount(userId)
+        && request.resource.data.keys().hasOnly(['place', 'amountCents', 'createdAt'])
+        && request.resource.data.place is string
+        && request.resource.data.place.size() > 0
+        && request.resource.data.place.size() <= 100
+        && request.resource.data.amountCents is int
+        && request.resource.data.amountCents > 0
+        && request.resource.data.amountCents <= 1000000000
+        && request.resource.data.createdAt == request.time;
+    }
+
+    match /users/{userId}/planning/{planId} {
+      function validMonth(month) {
+        return month is string && month.matches('^[1-9][0-9]{3}-(0[1-9]|1[0-2])$');
+      }
+      function validPlan(d) {
+        return d.amountCents is int && d.amountCents > 0 && d.amountCents <= 1000000000
+          && ((d.kind == 'budget' && d.keys().hasOnly(['kind', 'amountCents', 'month'])
+            && validMonth(d.month) && planId == 'budget-' + d.month)
+          || (planId.matches('^[a-zA-Z0-9_-]{1,64}') && !planId.matches('^budget-.*')
+            && d.title is string && d.title.size() > 0 && d.title.size() <= 100
+            && ((d.kind == 'goal' && d.keys().hasOnly(['kind', 'amountCents', 'title', 'savedCents'])
+              && d.savedCents is int && d.savedCents >= 0 && d.savedCents <= d.amountCents)
+            || (d.kind == 'recurring' && d.keys().hasOnly(['kind', 'amountCents', 'title', 'category', 'day', 'active', 'nextMonth'])
+              && d.category is string && d.category.size() > 0 && d.category.size() <= 40
+              && d.day is int && d.day >= 1 && d.day <= 31
+              && d.active is bool && validMonth(d.nextMonth)))));
+      }
+      allow read, delete: if ownsAccount(userId);
+      allow create: if ownsAccount(userId) && validPlan(request.resource.data);
+      allow update: if ownsAccount(userId) && validPlan(request.resource.data)
+        && resource.data.kind == request.resource.data.kind;
+    }
+
+    match /users/{userId}/receipts/{transactionId} {
+      function attachedAfter() {
+        let entry = getAfter(/databases/$(database)/documents/users/$(userId)/transactions/$(transactionId));
+        return entry != null && entry.data.get('hasReceipt', false) == true;
+      }
+      allow get: if ownsAccount(userId);
+      allow create, update: if ownsAccount(userId)
+        && request.resource.data.keys().hasOnly(['contentType', 'bytes'])
+        && request.resource.data.contentType in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+        && request.resource.data.bytes is bytes
+        && request.resource.data.bytes.size() > 0
+        && request.resource.data.bytes.size() <= 921600
+        && attachedAfter();
+      allow delete: if ownsAccount(userId) && !attachedAfter();
+    }
+
+    match /users/{userId}/transactions/{transactionId} {
+      function receiptExistsAfter() {
+        return existsAfter(/databases/$(database)/documents/users/$(userId)/receipts/$(transactionId));
+      }
+      allow read: if ownsAccount(userId);
+      allow delete: if ownsAccount(userId)
+        && (!resource.data.get('hasReceipt', false) || !receiptExistsAfter());
+      allow create: if ownsAccount(userId)
+        && validTransaction()
+        && (!request.resource.data.get('hasReceipt', false) || receiptExistsAfter())
+        && request.resource.data.createdAt == request.time;
+      allow update: if ownsAccount(userId)
+        && validTransaction()
+        && (request.resource.data.get('hasReceipt', false) == resource.data.get('hasReceipt', false)
+          || request.resource.data.get('hasReceipt', false) == receiptExistsAfter())
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+  }
+}

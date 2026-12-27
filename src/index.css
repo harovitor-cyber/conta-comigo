@@ -1,0 +1,57 @@
+@import '@fontsource-variable/manrope';
+
+:root {
+  font-family: 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  --ink: #202d20;
+  --muted: #626d5e;
+  --forest: #243b27;
+  --moss: #496134;
+  --hover: #354d26;
+  --sage: #dce6cd;
+  --pale: #edf2e5;
+  --ivory: #f6f7f1;
+  --line: #e1e6db;
+  --clay: #a64c37;
+  --peach: #faece5;
+  --white: #fff;
+  --shadow: 0 2px 5px #34402604, 0 8px 24px #34402604;
+  background: var(--ivory);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+* { box-sizing: border-box; }
+body, h1, h2, h3, p, figure, ul { margin: 0; }
+body { min-width: 320px; min-height: 100dvh; }
+button, input, select { color: inherit; font: inherit; }
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  transition: color .16s, background-color .16s, box-shadow .16s, transform .16s;
+}
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: .6; cursor: wait; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: solid 3px #89a650;
+  outline-offset: 3px;
+}
+svg { flex-shrink: 0; vertical-align: middle; }
+.lucide { stroke-width: 1.8; }
+h1, h2, h3 { line-height: 1.2; font-weight: 775; letter-spacing: -.035em; }
+h1 { font-size: clamp(26px, 3.1vw, 34px); }
+h2 { font-size: 19px; }
+::selection { background: #dbe9bd; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
