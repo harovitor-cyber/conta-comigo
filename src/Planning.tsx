@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { CalendarClock, Pencil, PiggyBank, Plus, Scale, Target, Trash2 } from 'lucide-react'
 import { Modal } from './identity'
+import { CurrencyInput } from './CurrencyInput'
 import { fetchMonth } from './lib/fetchMonth'
 import { categories, formatMoney, monthKey, monthName, parseAmount, type Transaction } from './money'
 import { dueDate, shiftMonth, validAmount, validMonth, validPlan, type Budget, type Plan } from './lib/plans'
@@ -111,7 +112,6 @@ export function Planning({ planner, notify, ...props }: Props) {
     if (!validPlan(plan) || plan.nextMonth < monthKey()) return setError('Confira o dia e o mês de início.')
     return apply(plan)
   }
-  const amount = (n: number) => (n / 100).toFixed(2).replace('.', ',')
   const remove = (plan: Plan) => <button className="icon-button" disabled={busy}
     aria-label={'Excluir ' + (plan.kind === 'budget' ? 'limite' : plan.title)} onClick={() => setDeleting(plan)}><Trash2 size={17}/></button>
   return <div className="planning">
@@ -164,10 +164,8 @@ export function Planning({ planner, notify, ...props }: Props) {
           <label>Nome<input name="title" required maxLength={100} defaultValue={editing.title}
             placeholder={editing.kind === 'goal' ? 'Viagem' : 'Internet'}/></label>}
         <label>{editing.kind === 'recurring' ? 'Valor mensal' : editing.kind === 'goal' ? 'Quero guardar' : 'Limite mensal'} (R$)
-          <input name="amount" required inputMode="decimal" maxLength={18} placeholder="0,00"
-            defaultValue={editing.amountCents ? amount(editing.amountCents) : ''}/></label>
-        {editing.kind === 'goal' && <label>Já guardei (R$)<input name="saved" required inputMode="decimal"
-          maxLength={18} defaultValue={amount(editing.savedCents)}/></label>}
+          <CurrencyInput initialCents={editing.amountCents || undefined}/></label>
+        {editing.kind === 'goal' && <label>Já guardei (R$)<CurrencyInput name="saved" initialCents={editing.savedCents}/></label>}
         {editing.kind === 'recurring' && <>
           <label>Categoria<select name="category" defaultValue={editing.category}>
             {categories.filter(c => c.name !== 'Salário').map(c => <option key={c.name}>{c.name}</option>)}

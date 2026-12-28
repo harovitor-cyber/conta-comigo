@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "test": "node --test --test-concurrency=1 testes/lancamentos.mjs testes/comprovantes.mjs testes/exportacao.mjs testes/planejamento.mjs",
+    "test": "node --test --test-concurrency=1 testes/lancamentos.mjs testes/comprovantes.mjs testes/exportacao.mjs testes/planejamento.mjs testes/moeda.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",

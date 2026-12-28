@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, Download, Paperclip, Pencil, Plus, ReceiptText, Search, Trash2, X } from 'lucide-react'
 import { prepareReceipt, ReceiptError, type Fields, type ReceiptChange } from './lib/receipts'
 import { categories, categoryStyle, formatMoney, localDate, monthKey, parseAmount, prettyDate, type Transaction, type TransactionType } from './money'
+import { CurrencyInput } from './CurrencyInput'
 import { Modal } from './identity'
 
 const pageSize = 25
@@ -142,7 +143,6 @@ export function TransactionModal({ month, item, onClose, onSave }: {
   onSave: (input: Fields, receipt: ReceiptChange) => Promise<void>
 }) {
   const [type, setType] = useState<TransactionType>(item?.type ?? 'expense')
-  const [amount, setAmount] = useState(item ? (item.amountCents / 100).toFixed(2).replace('.', ',') : '')
   const [category, setCategory] = useState(item?.category ?? 'Alimentação')
   const [note, setNote] = useState(item?.note ?? '')
   const [date, setDate] = useState(() => item?.date ?? (month === monthKey() ? localDate() : month + '-01'))
@@ -160,7 +160,7 @@ export function TransactionModal({ month, item, onClose, onSave }: {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy) return
-    const amountCents = parseAmount(amount)
+    const amountCents = parseAmount(String(new FormData(event.currentTarget).get('amount') ?? ''))
     if (!amountCents || amountCents > 1000000000) {
       setError('Informe um valor de R$ 0,01 a R$ 10.000.000,00.')
       return
@@ -190,8 +190,7 @@ export function TransactionModal({ month, item, onClose, onSave }: {
         <label>Valor
           <span className="amount-input">
             <span aria-hidden="true">R$</span>
-            <input type="text" inputMode="decimal" placeholder="0,00" value={amount} maxLength={18}
-              onChange={event => setAmount(event.target.value)} required />
+            <CurrencyInput initialCents={item?.amountCents}/>
           </span>
         </label>
         <div className="pair">

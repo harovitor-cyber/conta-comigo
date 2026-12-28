@@ -4,6 +4,7 @@ import { Eye, EyeOff, Landmark, Plus, Trash2 } from 'lucide-react'
 import { db } from './lib/firebase'
 import { Modal } from './identity'
 import { formatMoney, parseAmount } from './money'
+import { CurrencyInput } from './CurrencyInput'
 
 export type Investment = { id: string; place: string; amountCents: number }
 
@@ -145,7 +146,7 @@ export function Investments({ uid, active, hidden, toggle, adding, setAdding, no
           <label>Valor investido
             <span className="amount-input">
               <span aria-hidden="true">R$</span>
-              <input type="text" name="amount" inputMode="decimal" placeholder="0,00" maxLength={18} required/>
+              <CurrencyInput/>
             </span>
           </label>
           {error && <p className="form-error" role="alert">{error}</p>}

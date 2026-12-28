@@ -1,4 +1,5 @@
 import { BriefcaseBusiness, CarFront, Ellipsis, Gamepad2, HeartPulse, House, ShoppingBag, Utensils } from 'lucide-react'
+import { readAmount } from './lib/currency'
 
 export type TransactionType = 'expense' | 'income'
 export type Transaction = {
@@ -33,11 +34,7 @@ export function formatMoney(cents: number, hidden = false) {
 }
 
 export function parseAmount(input: string) {
-  const value = input.trim().replace(/^R\$\s*/i, '')
-  const normalized = /^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(value) ? value.replaceAll('.', '') : value
-  if (!/^\d+([,.]\d{1,2})?$/.test(normalized)) return 0
-  const [reais, fraction = ''] = normalized.split(/[,.]/)
-  return Number(reais) * 100 + Number(fraction.padEnd(2, '0'))
+  return readAmount(input) ?? 0
 }
 
 export function localDate(date = new Date()) {

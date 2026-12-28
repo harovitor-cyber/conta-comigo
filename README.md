@@ -23,6 +23,7 @@ Abra o endereço exibido no terminal. Sem a configuração do Firebase, o app ap
 - Confirmar o e-mail de novos cadastros antes de acessar os lançamentos e investimentos.
 - Recuperar o acesso por e-mail. No login, escolha **Esqueci minha senha**, confira o endereço e selecione **Enviar link de recuperação**. Abra o link enviado pelo Firebase para definir uma nova senha e volte ao login.
 - Registrar receitas e despesas com valor, categoria, data e descrição.
+- Digitar valores em centavos com formatação automática em reais. Digite `123456` para obter R$ 1.234,56. Ao colar, use o valor em reais, como `1.234,56` ou `150` para R$ 150,00.
 - Ver saldo, entradas, saídas e despesas agrupadas por categoria no mês.
 - Buscar, filtrar, editar e excluir lançamentos. Selecione um lançamento e escolha **Editar** para alterar os campos.
 - Anexar, baixar, trocar ou remover um comprovante opcional por lançamento.

@@ -248,7 +248,10 @@ select { cursor: pointer; }
 .search input::-webkit-search-cancel-button { display: none; }
 .search:focus-within, .amount-input:focus-within { border-color: var(--moss); box-shadow: 0 0 0 3px var(--pale); }
 .amount-input { height: 62px; font-weight: 700; font-size: 21px; color: var(--moss); }
-.amount-input input { font-size: 27px; font-weight: 750; }
+.amount-input input { font-size: clamp(21px, 6.4vw, 27px); font-weight: 750; font-variant-numeric: tabular-nums; }
+.amount-input:has([role=alert]) { flex-wrap: wrap; height: auto; padding-block: 8px; }
+.amount-input:has([role=alert]) input { flex: 1; }
+.amount-input [role=alert] { flex-basis: 100%; font-size: 13px; }
 
 /* Janelas de lançamento, mês e detalhes */
 body:has(dialog[open]) { overflow: hidden; }
