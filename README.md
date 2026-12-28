@@ -140,6 +140,14 @@ A integração publica o aplicativo web. Alterações em `firestore.rules` preci
 
 Para um domínio gerenciado na Cloudflare, adicione o domínio na Vercel e crie na Cloudflare os registros DNS indicados pela Vercel. Se usar Cloudflare somente para DNS, deixe esses registros como **DNS only**.
 
+### Aviso de nova versão
+
+O Conta Comigo verifica se há novidades ao abrir, ao voltar para o app, quando a conexão retorna e a cada cinco minutos com a tela ativa. Se o app já estava aberto antes da primeira publicação desse recurso, recarregue a página uma vez para ativá-lo.
+
+Quando aparece **Nova atualização disponível**, toque em **Atualizar agora** para carregar a nova versão ou em **Mais tarde** para dispensar o aviso dessa versão enquanto a página estiver aberta. O aviso fica oculto durante a edição de um lançamento. Antes de recarregar, o app aguarda as gravações pendentes no Firestore e confirma que a versão está disponível. Se a consulta falhar, você pode tentar de novo.
+
+Cada compilação grava o mesmo identificador no HTML e em `/version.json`. O identificador depende dos arquivos do app. Uma alteração apenas no README não gera aviso. Para testar a verificação localmente, use `npm run build` e `npm run preview`.
+
 ## Scripts
 
 - `npm run dev` — servidor de desenvolvimento.
@@ -156,6 +164,8 @@ npx firebase-tools@16.0.1 emulators:exec --project demo-conta-comigo --config fi
 ```
 
 Veja o [relatório de QA e casos de teste](testes/QA.md). Para executar somente os testes de exportação, use `node --test testes/exportacao.mjs` sem precisar dos emuladores.
+
+Para testar a consulta de versões sem os emuladores, use `node --test testes/atualizacoes.mjs`.
 
 ## Teste de carga local
 

@@ -148,7 +148,7 @@ function AuthScreen({ onCreated }: { onCreated: (user: User) => void }) {
         <h1>{creatingAccount ? 'Crie sua conta' : 'Acesse sua conta'}</h1>
         <p>{creatingAccount ? 'Você receberá um link por e-mail para confirmar sua conta.' : 'Acompanhe seu saldo e seus lançamentos.'}</p>
       </div>
-      <form className="auth-form" onSubmit={submit}>
+      <form className="auth-form" onSubmit={submit} aria-busy={busy}>
         <label>
           E-mail
           <input type="email" autoComplete="email" placeholder="seu@email.com" value={email} onChange={(event) => setEmail(event.target.value)} required />
