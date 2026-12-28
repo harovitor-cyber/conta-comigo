@@ -53,7 +53,7 @@ export function Summary({ totals, hidden, toggle, loading }: {
   return (
     <section className="landscape summary" aria-label="Resumo do mês" aria-busy={loading}>
       <div className="balance">
-        <div className="balance-label">Saldo do mês
+        <div className="balance-label">Saldo mensal
           <button aria-label={hint} title={hint} onClick={toggle}>
             {hidden ? <EyeOff size={19} /> : <Eye size={19} />}
           </button>
