@@ -148,6 +148,8 @@ Quando aparece **Nova atualização disponível**, toque em **Atualizar agora** 
 
 Para verificar na hora, abra **Minha conta → Verificar atualizações**. Isso também permite rever uma atualização adiada. A cada mudança, o app guarda no aparelho apenas o identificador da versão carregada, após conferi-lo com o servidor.
 
+O aviso **Conta Comigo atualizado com sucesso!** aparece uma vez quando uma nova versão é carregada, inclusive ao reabrir o app pelo ícone. Toque em **Entendi** para fechar. O primeiro acesso estabelece a versão inicial sem mostrar a confirmação. Se o aparelho bloquear ou apagar o armazenamento local, o app pode deixar de reconhecer a troca de versão.
+
 Cada compilação grava o mesmo identificador no HTML e em `/version.json`. O identificador depende dos arquivos do app. Uma alteração apenas no README não gera aviso. Para testar a verificação localmente, use `npm run build` e `npm run preview`.
 
 ## Scripts

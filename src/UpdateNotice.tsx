@@ -9,6 +9,7 @@ const messages = {
   checking: 'Verificando atualizações…',
   failed: 'Não foi possível verificar. Confira sua conexão e tente de novo.',
   current: 'Você já usa a versão mais recente.',
+  updated: 'Conta Comigo atualizado com sucesso!',
 }
 
 function hasDraft() {
@@ -27,12 +28,13 @@ export function UpdateNotice() {
     if (!current) return
     return watchVersions((version, manual) => {
       setLatest(version)
-      rememberVersion(current, version)
+      const changed = rememberVersion(current, version)
       if (manual) {
         setLater(undefined)
         setError('')
       }
       if (version !== current) setFeedback(undefined)
+      else if (changed) setFeedback('updated')
       else if (manual) setFeedback('current')
     }, setFeedback)
   }, [])
