@@ -125,7 +125,20 @@ Para compartilhar o código, mantenha o arquivo `.env.example` vazio e a configu
 
 Para apresentar uma demonstração pública, gere o site sem as variáveis do Firebase. Para o uso pessoal com dados persistentes, configure uma implantação separada. A configuração web é visível no navegador. As [regras de segurança do Firebase](https://firebase.google.com/docs/projects/api-keys?hl=pt-br) controlam o acesso aos dados.
 
-Depois de importar o repositório na Vercel, cadastre as mesmas variáveis `VITE_FIREBASE_*` nas configurações do projeto e publique. Para um domínio gerenciado na Cloudflare, adicione o domínio na Vercel e crie na Cloudflare os registros DNS indicados pela Vercel. Se usar Cloudflare somente para DNS, deixe esses registros como **DNS only**.
+### Publicação automática pela Vercel
+
+O projeto usa a integração oficial da Vercel com o GitHub. Cada envio para `main`, inclusive ao concluir um pull request, inicia a publicação de produção. Alterações que estão apenas no computador ainda não chegam ao site.
+
+Para configurar uma cópia do projeto, siga estes passos na Vercel.
+
+1. Em **Build and Deployment**, escolha **Vite**. O comando `npm run build` gera a pasta `dist`.
+2. Em **Environment Variables**, cadastre as seis variáveis `VITE_FIREBASE_*` do seu projeto Firebase em **Production**. Deixe **Preview** sem essas variáveis para testar outras branches com os dados fictícios.
+3. Em **Git**, conecte o repositório desejado. Em **Environments → Production**, confira se **Branch Tracking** aponta para `main` e se a atribuição automática de domínios está ativa.
+4. Após um envio, abra **Deployments** e confira se a publicação corresponde ao commit do GitHub, está em **Production** e chegou a **Ready**. Abra o domínio principal e verifique se a tela de login aparece.
+
+A integração publica o aplicativo web. Alterações em `firestore.rules` precisam ser publicadas separadamente no Firebase.
+
+Para um domínio gerenciado na Cloudflare, adicione o domínio na Vercel e crie na Cloudflare os registros DNS indicados pela Vercel. Se usar Cloudflare somente para DNS, deixe esses registros como **DNS only**.
 
 ## Scripts
 
