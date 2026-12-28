@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Archive, ArrowLeftRight, ChartNoAxesCombined, ChevronDown, LayoutDashboard, LogOut, Moon, Plus, Sun, Target, X } from 'lucide-react'
+import { Archive, ArrowLeftRight, ChartNoAxesCombined, ChevronDown, LayoutDashboard, LogOut, Moon, Plus, RefreshCw, Sun, Target, X } from 'lucide-react'
+import { checkUpdatesEvent } from './lib/updates'
 
 export type Page = 'overview' | 'transactions' | 'investments' | 'planning'
 
@@ -120,6 +121,10 @@ export function Navigation({ page, navigate, email, onLogout, onAdd, onBackup }:
             <p>{email || 'Os dados são temporários.'}</p>
             <button onClick={toggleTheme}>{dark ? <Sun size={17}/> : <Moon size={17}/>} {dark ? 'Modo claro' : 'Modo escuro'}</button>
             <button onClick={() => { setOpen(false); onBackup() }}><Archive size={17}/> Backup e restauração</button>
+            {import.meta.env.PROD && <button onClick={() => {
+              setOpen(false)
+              window.dispatchEvent(new Event(checkUpdatesEvent))
+            }}><RefreshCw size={17}/> Verificar atualizações</button>}
             {email && <button onClick={onLogout}><LogOut size={17} /> Sair da conta</button>}
           </div>}
         </div>

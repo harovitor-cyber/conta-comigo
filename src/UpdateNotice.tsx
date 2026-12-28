@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react'
 import { waitForPendingWrites } from 'firebase/firestore'
-import { RefreshCw } from 'lucide-react'
+import { CircleCheck, RefreshCw, WifiOff } from 'lucide-react'
 import { auth, db } from './lib/firebase'
-import { publishedVersion, watchVersions, withTimeout } from './lib/updates'
+import { publishedVersion, rememberVersion, watchVersions, withTimeout } from './lib/updates'
 
 const current = document.querySelector<HTMLMetaElement>('meta[name="app-version"]')?.content
+const messages = {
+  checking: 'Verificando atualizações…',
+  failed: 'Não foi possível verificar. Confira sua conexão e tente de novo.',
+  current: 'Você já usa a versão mais recente.',
+}
 
 function hasDraft() {
   return document.querySelector('dialog[open], form[aria-busy="true"]') ||
@@ -16,12 +21,35 @@ export function UpdateNotice() {
   const [later, setLater] = useState<string>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [feedback, setFeedback] = useState<keyof typeof messages>()
 
   useEffect(() => {
-    if (current) return watchVersions(setLatest)
+    if (!current) return
+    return watchVersions((version, manual) => {
+      setLatest(version)
+      rememberVersion(current, version)
+      if (manual) {
+        setLater(undefined)
+        setError('')
+      }
+      if (version !== current) setFeedback(undefined)
+      else if (manual) setFeedback('current')
+    }, setFeedback)
   }, [])
 
-  if (!latest || latest === current || latest === later) return null
+  if (!latest || latest === current || latest === later) {
+    if (!feedback) return null
+    const Icon = feedback === 'checking' ? RefreshCw : feedback === 'failed' ? WifiOff : CircleCheck
+    return <aside className="update-notice" aria-label="Atualização do aplicativo">
+      <div className="wrap update-inner update-result">
+        <div className="update-message" role="status">
+          <Icon size={20} aria-hidden="true"/>
+          <strong>{messages[feedback]}</strong>
+        </div>
+        {feedback !== 'checking' && <button className="link" onClick={() => setFeedback(undefined)}>Entendi</button>}
+      </div>
+    </aside>
+  }
 
   async function refresh() {
     if (busy) return

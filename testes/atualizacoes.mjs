@@ -1,10 +1,31 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { setImmediate as nextTurn } from 'node:timers/promises'
-import { publishedVersion, watchVersions, withTimeout } from '../src/lib/updates.ts'
+import { checkUpdatesEvent, publishedVersion, rememberVersion, watchVersions, withTimeout } from '../src/lib/updates.ts'
 
 const version = '1234567890abcdef12345678'
 const signal = new AbortController().signal
+
+test('Registra só a versão carregada e reconhece cada mudança uma única vez', t => {
+  const old = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  const store = new Map()
+  const local = { getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) }
+  Object.defineProperty(globalThis, 'localStorage', { value: local, configurable: true })
+  t.after(() => old ? Object.defineProperty(globalThis, 'localStorage', old) : delete globalThis.localStorage)
+  const next = 'abcdef1234567890abcdef23'
+  assert.equal(rememberVersion(version, version), false)
+  assert.equal(rememberVersion(version, next), false)
+  assert.deepEqual([...store.values()], [version])
+  assert.equal(rememberVersion(next, next), true)
+  assert.equal(rememberVersion(next, next), false)
+  assert.equal(rememberVersion(version, next), false)
+  assert.equal(rememberVersion('erro', 'erro'), false)
+  assert.deepEqual([...store.values()], [next])
+  local.setItem = () => { throw new Error('Armazenamento indisponível') }
+  assert.equal(rememberVersion(version, version), false)
+  Object.defineProperty(globalThis, 'localStorage', { get() { throw new Error('Sem acesso') } })
+  assert.equal(rememberVersion(version, version), false)
+})
 
 test('Consulta sem cache e rejeita erros, HTML de fallback e identificadores inválidos', async t => {
   const request = t.mock.method(globalThis, 'fetch', async () => Response.json({version}))
@@ -38,7 +59,11 @@ test('Verifica ao voltar e a cada cinco minutos, sem consultas em segundo plano 
   const request = t.mock.method(globalThis,'fetch', async () => Response.json({version}))
   request.mock.mockImplementationOnce(async () => { throw new Error('Sem rede') })
   const updates = []
-  const stop = watchVersions(v => updates.push(v))
+  const manual = []
+  const stop = watchVersions((v, requested) => {
+    updates.push(v)
+    if (requested) manual.push(v)
+  }, state => manual.push(state))
   const advance = async ms => { t.mock.timers.tick(ms); await nextTurn() }
   await advance(300)
   assert.deepEqual(updates,[])
@@ -59,9 +84,20 @@ test('Verifica ao voltar e a cada cinco minutos, sem consultas em segundo plano 
   net.onLine = false
   await advance(300000)
   assert.equal(request.mock.callCount(),4)
+  assert.deepEqual(manual, [])
+  request.mock.mockImplementationOnce(async () => { throw new Error('Sem rede') })
+  win.dispatchEvent(new Event(checkUpdatesEvent))
+  await nextTurn()
+  assert.deepEqual(manual, ['checking', 'failed'])
   net.onLine = true
+  win.dispatchEvent(new Event('focus'))
+  win.dispatchEvent(new Event(checkUpdatesEvent))
+  await advance(300)
+  assert.deepEqual(manual, ['checking', 'failed', 'checking', version])
+  assert.equal(request.mock.callCount(), 6)
   stop()
   win.dispatchEvent(new Event('focus'))
+  win.dispatchEvent(new Event(checkUpdatesEvent))
   await advance(300000)
-  assert.equal(request.mock.callCount(),4)
+  assert.equal(request.mock.callCount(),6)
 })

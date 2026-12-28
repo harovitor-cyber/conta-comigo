@@ -146,6 +146,8 @@ O Conta Comigo verifica se há novidades ao abrir, ao voltar para o app, quando 
 
 Quando aparece **Nova atualização disponível**, toque em **Atualizar agora** para carregar a nova versão ou em **Mais tarde** para dispensar o aviso dessa versão enquanto a página estiver aberta. O aviso fica oculto durante a edição de um lançamento. Antes de recarregar, o app aguarda as gravações pendentes no Firestore e confirma que a versão está disponível. Se a consulta falhar, você pode tentar de novo.
 
+Para verificar na hora, abra **Minha conta → Verificar atualizações**. Isso também permite rever uma atualização adiada. A cada mudança, o app guarda no aparelho apenas o identificador da versão carregada, após conferi-lo com o servidor.
+
 Cada compilação grava o mesmo identificador no HTML e em `/version.json`. O identificador depende dos arquivos do app. Uma alteração apenas no README não gera aviso. Para testar a verificação localmente, use `npm run build` e `npm run preview`.
 
 ## Scripts
